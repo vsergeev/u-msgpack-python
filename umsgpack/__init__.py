@@ -918,7 +918,17 @@ def _unpack_map(code, fp, options, depth=None):
         elif not isinstance(k, Hashable):
             raise UnhashableKeyException(
                 "encountered unhashable key: \"{:s}\" ({:s})".format(str(k), str(type(k))))
-        elif k in d:
+
+        # Check for duplicate key. A list key converted to a tuple above may
+        # still be unhashable (e.g. it contains an unhashable element), so guard
+        # the membership test and surface that as an UnhashableKeyException.
+        try:
+            duplicate = k in d
+        except TypeError:
+            raise UnhashableKeyException(
+                "encountered unhashable key: \"{:s}\"".format(str(k)))
+
+        if duplicate:
             raise DuplicateKeyException(
                 "encountered duplicate key: \"{:s}\" ({:s})".format(str(k), str(type(k))))
 
@@ -926,11 +936,7 @@ def _unpack_map(code, fp, options, depth=None):
         v = _unpack(fp, options) if depth is None \
             else _unpack_depth(fp, options, depth)
 
-        try:
-            d[k] = v
-        except TypeError:
-            raise UnhashableKeyException(
-                "encountered unhashable key: \"{:s}\"".format(str(k)))
+        d[k] = v
     return d
 
 
