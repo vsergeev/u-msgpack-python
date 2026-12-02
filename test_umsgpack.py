@@ -281,6 +281,9 @@ unpack_exception_test_vectors = [
     # Key duplicate { 1 : True, 1 : False }
     ["duplicate key", b"\x82\x01\xc3\x01\xc2",
         umsgpack.DuplicateKeyException],
+    # Key duplicate with array keys { [1] : 1, [1] : 2 }
+    ["duplicate array key", b"\x82\x91\x01\x01\x91\x01\x02",
+        umsgpack.DuplicateKeyException],
     # Reserved code (0xc1)
     ["reserved code", b"\xc1",
         umsgpack.ReservedCodeException],
